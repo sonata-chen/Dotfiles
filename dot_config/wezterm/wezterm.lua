@@ -33,11 +33,11 @@ return {
 
   color_scheme = 'Modus Vivendi',
 
-  use_ime = false, -- only XIM is implemented
+  use_ime = true, -- only XIM is implemented
 
   keys = {
-    { key = 'F7', action = wezterm.action { SplitVertical = { domain = "CurrentPaneDomain" } } },
-    { key = 'F8', action = wezterm.action { SplitHorizontal = { domain = "CurrentPaneDomain" } } },
+    { key = '/', mods = 'ALT', action = wezterm.action { SplitVertical = { domain = "CurrentPaneDomain" } } },
+    { key = "'", mods = 'ALT', action = wezterm.action { SplitHorizontal = { domain = "CurrentPaneDomain" } } },
     { key = 'UpArrow', mods = 'SHIFT', action = wezterm.action.ScrollToPrompt(-1) },
     { key = 'DownArrow', mods = 'SHIFT', action = wezterm.action.ScrollToPrompt(1) },
   }
