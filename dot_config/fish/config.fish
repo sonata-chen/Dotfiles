@@ -90,7 +90,7 @@ end
 
 # CMake
 set -x CMAKE_COLOR_DIAGNOSTICS "ON"
-set -x CMAKE_GENERATOR "Ninja Multi-Config"
+set -x CMAKE_GENERATOR "Ninja"
 set -x CMAKE_C_COMPILER_LAUNCHER "ccache"
 set -x CMAKE_CXX_COMPILER_LAUNCHER "ccache"
 set -x CMAKE_EXPORT_COMPILE_COMMANDS "ON"
