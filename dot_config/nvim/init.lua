@@ -68,6 +68,16 @@ require('lazy').setup({
     priority = 1000,
     lazy = false,
     config = function()
+      local diff_text_fg = "#f7f788"
+      local diff_text_bg = "#5d580b"
+
+      require("modus-themes").setup({
+          on_highlights = function(highlight, _)
+            highlight.DiffText = { fg = diff_text_fg, bg = diff_text_bg }
+          end,
+          on_colors = function(_) end,
+      })
+
       vim.cmd.colorscheme('modus_vivendi')
     end,
   },
@@ -219,44 +229,70 @@ require('lazy').setup({
   },
   {
     'nvim-treesitter/nvim-treesitter',
-    dependencies = {
-      'nvim-treesitter/nvim-treesitter-textobjects',
-    },
-    opts = {
-      -- Add languages to be installed here that you want installed for treesitter
-      ensure_installed = { 'c', 'cpp', 'go', 'lua', 'python', 'rust', 'fish', 'bash', 'vimdoc', 'vim' },
+    lazy = false,
+    build = ':TSUpdate',
+    branch = "main",
+    config = function()
+      require('nvim-treesitter').setup {
+          -- Directory to install parsers and queries to (prepended to `runtimepath` to have priority)
+          install_dir = vim.fn.stdpath('data') .. '/site'
+      }
+      require('nvim-treesitter').install { 'c', 'cpp', 'go', 'lua', 'python', 'rust', 'fish', 'bash', 'vimdoc', 'vim' }
+    end,
+  },
 
-      -- Autoinstall languages that are not installed. Defaults to false (but you can change for yourself!)
-      auto_install = false,
+  {
+    'nvim-treesitter/nvim-treesitter-textobjects',
+    branch = "main",
+    init = function()
+      -- Disable entire built-in ftplugin mappings to avoid conflicts.
+      -- See https://github.com/neovim/neovim/tree/master/runtime/ftplugin for built-in ftplugins.
+      vim.g.no_plugin_maps = true
 
-      highlight = { enable = true },
-      indent = { enable = true },
-      textobjects = {
+      -- Or, disable per filetype (add as you like)
+      -- vim.g.no_python_maps = true
+      -- vim.g.no_ruby_maps = true
+      -- vim.g.no_rust_maps = true
+      -- vim.g.no_go_maps = true
+    end,
+    config = function()
+      require("nvim-treesitter-textobjects").setup {
         select = {
-          enable = true,
-          lookahead = true, -- Automatically jump forward to textobj, similar to targets.vim
-          keymaps = {
-            -- You can use the capture groups defined in textobjects.scm
-            ['aa'] = '@parameter.outer',
-            ['ia'] = '@parameter.inner',
-            ['af'] = '@function.outer',
-            ['if'] = '@function.inner',
+          -- Automatically jump forward to textobj, similar to targets.vim
+          lookahead = true,
+          -- You can choose the select mode (default is charwise 'v')
+          --
+          -- Can also be a function which gets passed a table with the keys
+          -- * query_string: eg '@function.inner'
+          -- * method: eg 'v' or 'o'
+          -- and should return the mode ('v', 'V', or '<c-v>') or a table
+          -- mapping query_strings to modes.
+          selection_modes = {
+            ['@parameter.outer'] = 'v', -- charwise
+            ['@function.outer'] = 'V', -- linewise
+            ['@class.outer'] = '<c-v>', -- blockwise
           },
         },
-        swap = {
-          enable = true,
-          swap_next = {
-            ['<leader>a'] = '@parameter.inner',
-          },
-          swap_previous = {
-            ['<leader>A'] = '@parameter.inner',
-          },
-        },
-      },
-    },
-    config = function(_, opts)
-      -- pcall(require('nvim-treesitter.install').update { with_sync = true })
-      require('nvim-treesitter.configs').setup(opts)
+        -- If you set this to `true` (default is `false`) then any textobject is
+        -- extended to include preceding or succeeding whitespace. Succeeding
+        -- whitespace has priority in order to act similarly to eg the built-in
+        -- `ap`.
+        --
+        -- Can also be a function which gets passed a table with the keys
+        -- * query_string: eg '@function.inner'
+        -- * selection_mode: eg 'v'
+        -- and should return true of false
+        include_surrounding_whitespace = false,
+      }
+
+      local select = require "nvim-treesitter-textobjects.select"
+      local swap = require "nvim-treesitter-textobjects.swap"
+      vim.keymap.set({ "x", "o" }, "af", function() select.select_textobject("@function.outer", "textobjects") end)
+      vim.keymap.set({ "x", "o" }, "if", function() select.select_textobject("@function.inner", "textobjects") end)
+      vim.keymap.set({ "x", "o" }, "aa", function() select.select_textobject("@parameter.outer", "textobjects") end)
+      vim.keymap.set({ "x", "o" }, "ia", function() select.select_textobject("@parameter.inner", "textobjects") end)
+      vim.keymap.set("n", "<leader>a", function() swap.swap_next "@parameter.inner" end)
+      vim.keymap.set("n", "<leader>A", function() swap.swap_previous "@parameter.inner" end)
     end,
   },
 
@@ -380,6 +416,20 @@ vim.api.nvim_create_autocmd('TextYankPost', {
     vim.highlight.on_yank()
   end,
   group = highlight_group,
+  pattern = '*',
+})
+
+local last_position_group = vim.api.nvim_create_augroup('local/LastPositionGroup', { clear = true })
+vim.api.nvim_create_autocmd('BufReadPost', {
+  callback = function ()
+    local exceptions = {"gitcommit", "gitrebase"}
+    for _, v in ipairs(exceptions) do
+      if v == vim.bo.filetype then return true end
+    end
+
+    vim.cmd "normal! '\""
+  end,
+  group = last_position_group,
   pattern = '*',
 })
 

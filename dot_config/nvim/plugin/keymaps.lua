@@ -103,7 +103,8 @@ vim.keymap.set({ 'n', 'x' }, '<leader>f', '"+', { desc = 'clipboard register' })
 
 -- Oil file explorer
 vim.keymap.set({ 'n' }, '<leader>o', function()
-  require('oil').open(nil, { preview = { vertical = true } })
+  -- require('oil').open(nil, { preview = { vertical = true } })
+  require('oil').open(nil)
 end, { desc = 'open oil file explorer' })
 
 vim.api.nvim_create_autocmd('FileType', {

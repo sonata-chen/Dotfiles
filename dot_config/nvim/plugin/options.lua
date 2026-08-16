@@ -10,7 +10,9 @@ vim.wo.relativenumber = true
 
 -- characters to show tabs and trailing blanks
 vim.opt.list = true
-vim.opt.listchars = { tab = '» ', trail = '·' }
+vim.o.fillchars = 'eob: ,fold:╌'
+vim.o.foldtext = ''
+vim.o.listchars = 'extends:…,nbsp:␣,precedes:…,tab:> ,trail:·'
 
 -- Because a statusline plugin is being used, we don't need this option.
 vim.opt.showmode = false
@@ -40,16 +42,22 @@ vim.opt.timeout = true
 vim.opt.timeoutlen = 300
 
 -- Set completeopt to have a better completion experience.
-vim.opt.completeopt = { 'menuone', 'noinsert', 'noselect' }
+vim.opt.completeopt = { 'menuone', 'noinsert', 'noselect', 'fuzzy' }
 
 -- Avoid showing extra message when using completion.
 vim.opt.shortmess:append('c')
-
 -- Keep signcolumn on by default
 vim.wo.signcolumn = 'yes'
 
 vim.opt.exrc = true
 vim.opt.wrap = false
+
+
+vim.o.formatoptions = 'rqnl1j'-- Improve comment editing
+
+-- Setting the context to a very large number disables folding.
+vim.opt.diffopt:append 'followwrap,vertical,context:99'
+
 
 -- enable treesitter folding module
 vim.api.nvim_create_autocmd('FileType', {
@@ -64,3 +72,15 @@ vim.api.nvim_create_autocmd('FileType', {
     vim.wo[winid][0].foldenable = false -- Disable folding at startup.
   end,
 })
+
+
+-- Don't auto-wrap comments and don't insert comment leader after hitting 'o'.
+-- Do on `FileType` to always override these changes from filetype plugins.
+vim.api.nvim_create_autocmd('FileType', {
+  callback = function()
+    vim.cmd('setlocal formatoptions-=c formatoptions-=o')
+  end,
+  desc = "Proper 'formatoptions"
+})
+
+
