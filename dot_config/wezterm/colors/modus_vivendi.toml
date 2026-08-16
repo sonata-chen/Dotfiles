@@ -11,7 +11,7 @@ compose_cursor = "#fec43f"
 scrollbar_thumb = "#646464"
 
 ansi = ["#000000", "#ff5f59", "#44bc44", "#d0bc00", "#2fafff", "#feacd0", "#00d3d0", "#ffffff"]
-brights = ["#1e1e1e", "#ff5f5f", "#44df44", "#efef00", "#338fff", "#ff66ff", "#00eff0", "#989898"]
+brights = ["#474850", "#ff5f5f", "#44df44", "#efef00", "#338fff", "#ff66ff", "#00eff0", "#989898"]
 
 [colors.tab_bar]
 inactive_tab_edge = "#545454"
