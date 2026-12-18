@@ -1,75 +1,48 @@
-vim.keymap.set('n', '<leader>x', ':.lua<CR>')
-vim.keymap.set('v', '<leader>x', ':lua<CR>')
-vim.keymap.set('n', '<leader>X', ':source %<CR>')
-
-vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
-vim.keymap.set('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
-
--- Remap for dealing with word wrap
-vim.keymap.set('n', 'k', "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = true })
-vim.keymap.set('n', 'j', "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true })
-
--- See `:help telescope.builtin`
+-- ============================================================
+-- fzf-lua keymaps
+-- ============================================================
 local fzf = require("fzf-lua")
 
--- vim.keymap.set('n', '<leader>s.', require('telescope').extensions.frecency.frecency, { desc = '[S]earch Recent Files ("." for repeat)' })
 vim.keymap.set('n', '<leader>s.', fzf.oldfiles, { desc = '[S]earch Recent Files ("." for repeat)' })
--- vim.keymap.set('n', '<leader><space>', require('telescope.builtin').buffers, { desc = '[ ] Find existing buffers' })
 vim.keymap.set('n', '<leader><space>', fzf.buffers, { desc = '[ ] Find existing buffers' })
--- vim.keymap.set('n', '<leader>/', function()
---   -- You can pass additional configuration to telescope to change theme, layout, etc.
---   require('telescope.builtin').current_buffer_fuzzy_find(require('telescope.themes').get_dropdown {
---     winblend = 10,
---     previewer = false,
---   })
--- end, { desc = '[/] Fuzzily search in current buffer' })
 
 vim.keymap.set('n', '<leader>/', function()
   fzf.lgrep_curbuf { winopts = { preview = { hidden = true } } }
 end, { desc = '[/] Fuzzily search in current buffer' })
 
--- vim.keymap.set('n', '<leader>sf', require('telescope.builtin').find_files, { desc = '[S]earch [F]iles' })
 vim.keymap.set('n', '<leader>sf', fzf.files, { desc = '[S]earch [F]iles' })
--- vim.keymap.set('n', '<leader>sh', require('telescope.builtin').help_tags, { desc = '[S]earch [H]elp' })
 vim.keymap.set('n', '<leader>sh', fzf.helptags, { desc = '[S]earch [H]elp' })
--- vim.keymap.set('n', '<leader>sw', require('telescope.builtin').grep_string, { desc = '[S]earch current [W]ord' })
 vim.keymap.set('n', '<leader>sw', fzf.grep_cword, { desc = '[S]earch current [W]ord' })
--- vim.keymap.set('n', '<leader>sg', require('telescope.builtin').live_grep, { desc = '[S]earch by [G]rep' })
 vim.keymap.set('n', '<leader>sg', fzf.live_grep, { desc = '[S]earch by [G]rep' })
--- vim.keymap.set('n', '<leader>sd', require('telescope.builtin').diagnostics, { desc = '[S]earch [D]iagnostics' })
 vim.keymap.set('n', '<leader>sd', fzf.diagnostics_document, { desc = '[S]earch [D]iagnostics' })
--- vim.keymap.set('n', '<leader>sr', require('telescope.builtin').resume, { desc = '[S]earch [R]esume' })
 vim.keymap.set('n', '<leader>sr', fzf.resume, { desc = '[S]earch [R]esume' })
--- vim.keymap.set('n', '<leader>sk', require('telescope.builtin').keymaps, { desc = '[S]earch [K]eymaps' })
 vim.keymap.set('n', '<leader>sk', fzf.keymaps, { desc = '[S]earch [K]eymaps' })
 
 -- Shortcut for searching your Neovim configuration files
--- vim.keymap.set('n', '<leader>sn', function()
---   require('telescope.builtin').find_files { cwd = vim.fn.stdpath('config') }
--- end, { desc = '[S]earch [N]eovim files' })
-
 vim.keymap.set('n', '<leader>sn', function()
   fzf.files { cwd = vim.fn.stdpath('config') }
 end, { desc = '[S]earch [N]eovim files' })
 
+-- ============================================================
 -- Diagnostic keymaps
-vim.keymap.set('n', '[d', function()
-  vim.diagnostic.goto_prev()
-  vim.cmd.normal('zz')
-end, { desc = 'Go to previous diagnostic message' })
-
+-- ============================================================
 vim.keymap.set('n', ']d', function()
-  vim.diagnostic.goto_next()
+  vim.diagnostic.jump {count = 1}
   vim.cmd.normal('zz')
 end, { desc = 'Go to next diagnostic message' })
 
-vim.keymap.set('n', '<leader>e', vim.diagnostic.open_float, { desc = 'Open floating diagnostic message' })
--- vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = "Open diagnostics list" })
-vim.keymap.set('n', '<leader>q', '<cmd>Trouble diagnostics toggle<CR>', { desc = 'Open diagnostics list' })
-vim.keymap.set('n', '<leader>v', ':Trouble lsp_document_symbols toggle win.position=right<CR>',
-  { desc = 'Open document symbols list' })
+vim.keymap.set('n', '[d', function()
+  vim.diagnostic.jump {count = -1}
+  vim.cmd.normal('zz')
+end, { desc = 'Go to previous diagnostic message' })
 
+vim.keymap.set('n', '<leader>e', vim.diagnostic.open_float, { desc = 'Open floating diagnostic message' })
+vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = "Open diagnostics list" })
+-- vim.keymap.set('n', '<leader>v', ':Trouble lsp_document_symbols toggle win.position=right<CR>', { desc = 'Open document symbols list' })
+
+-- ============================================================
 -- Moving text
+-- ============================================================
 vim.cmd([[
   vnoremap <M-j> :m '>+1<CR>gv=gv
   vnoremap <M-k> :m '<-2<CR>gv=gv
@@ -79,7 +52,9 @@ vim.cmd([[
   nnoremap <M-k> :m .-2<CR>==
 ]])
 
+-- ===================================
 -- Undo break points
+-- ===================================
 vim.keymap.set('i', ',', ',<c-g>u')
 vim.keymap.set('i', '.', '.<c-g>u')
 vim.keymap.set('i', '-', '-<c-g>u')
@@ -87,21 +62,24 @@ vim.keymap.set('i', '_', '_<c-g>u')
 vim.keymap.set('i', '!', '!<c-g>u')
 vim.keymap.set('i', '?', '?<c-g>u')
 
+-- ===================================
 -- keeping it centered
+-- ===================================
 vim.keymap.set('n', 'n', 'nzzzv')
 vim.keymap.set('n', 'N', 'Nzzzv')
 vim.keymap.set('n', 'J', 'mzJ`z')
 
+-- ===================================
 -- g command
+-- ===================================
 vim.keymap.set({ 'n', 'x', 'o' }, 'gm', '%', {remap = true})
 vim.keymap.set({ 'n', 'x', 'o' }, 'gh', '^')
 vim.keymap.set({ 'n', 'x', 'o' }, 'gl', '$')
 vim.keymap.set({ 'n' }, 'ga', '<c-6>')
 
--- System clipboard
-vim.keymap.set({ 'n', 'x' }, '<leader>f', '"+', { desc = 'clipboard register' })
-
+-- ============================================================
 -- Oil file explorer
+-- ============================================================
 vim.keymap.set({ 'n' }, '<leader>o', function()
   -- require('oil').open(nil, { preview = { vertical = true } })
   require('oil').open(nil)
@@ -115,7 +93,9 @@ vim.api.nvim_create_autocmd('FileType', {
   end,
 })
 
+-- =============================================
 -- LSP keymaps
+-- =============================================
 vim.api.nvim_create_autocmd('LspAttach', {
   group = vim.api.nvim_create_augroup('lsp-keymaps', { clear = true }),
   callback = function(event)
@@ -180,8 +160,39 @@ vim.api.nvim_create_autocmd('LspAttach', {
   end,
 })
 
+-- ================================================
+-- leap plugin keymaps
+-- ================================================
 vim.keymap.set({'n', 'x', 'o'}, 's', '<Plug>(leap)')
 vim.keymap.set('n', 'S', '<Plug>(leap-from-window)')
 
--- Zoom
-vim.keymap.set('n', '<C-a>', '<cmd>tab split<CR>')
+-- ================================================
+-- Treesitter textobjects keymaps
+-- ================================================
+do
+  local select = require "nvim-treesitter-textobjects.select"
+  local swap = require "nvim-treesitter-textobjects.swap"
+  vim.keymap.set({ "x", "o" }, "af", function() select.select_textobject("@function.outer", "textobjects") end)
+  vim.keymap.set({ "x", "o" }, "if", function() select.select_textobject("@function.inner", "textobjects") end)
+  vim.keymap.set({ "x", "o" }, "aa", function() select.select_textobject("@parameter.outer", "textobjects") end)
+  vim.keymap.set({ "x", "o" }, "ia", function() select.select_textobject("@parameter.inner", "textobjects") end)
+  vim.keymap.set("n", "<leader>a", function() swap.swap_next "@parameter.inner" end)
+  vim.keymap.set("n", "<leader>A", function() swap.swap_previous "@parameter.inner" end)
+end
+
+-- ================================================
+-- Misc keymaps
+-- ================================================
+vim.keymap.set('n', '<leader>x', ':.lua<CR>')
+vim.keymap.set('v', '<leader>x', ':lua<CR>')
+vim.keymap.set('n', '<leader>X', ':source %<CR>')
+
+vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
+vim.keymap.set('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
+
+-- Remap for dealing with word wrap
+vim.keymap.set('n', 'k', "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = true })
+vim.keymap.set('n', 'j', "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true })
+
+-- System clipboard
+vim.keymap.set({ 'n', 'x' }, '<leader>f', '"+', { desc = 'clipboard register' })
